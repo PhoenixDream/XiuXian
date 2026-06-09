@@ -18,6 +18,8 @@ src/data/*.js
 | `src/data/balance.js` | 数值参数和公式配置 |
 | `src/data/events.js` | 历练事件数据 |
 | `src/data/items.js` | 丹药、装备、材料定义 |
+| `src/data/talents.js` | 先天天赋定义 |
+| `src/data/techniques.js` | 功法流派定义 |
 | `src/main.js` | 状态流、操作逻辑、渲染 |
 | `src/styles.css` | 页面样式 |
 

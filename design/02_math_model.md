@@ -18,21 +18,25 @@ MVP 数值原则：
 
 ## 境界层级
 
-统一使用 10 个大境界，每个大境界 9 层。
+统一使用 10 个大境界。炼气期使用 1-9 层；筑基及之后使用前期、中期、后期、大圆满四段。
 
-全局层级：
+进度阶段：
 
 ```text
-globalLayer = realmIndex * 9 + layer
+炼气：progressStage = layer
+筑基及之后：progressStage = 9 + (realmIndex - 1) * 4 + stage
 炼气一层 = 1
 炼气九层 = 9
-筑基一层 = 10
+筑基前期 = 10
+筑基中期 = 11
+筑基后期 = 12
+筑基大圆满 = 13
 ```
 
 ## 修为上限
 
 ```text
-cultivationMax = floor(120 * 1.34 ^ (globalLayer - 1))
+cultivationMax = floor(120 * 1.34 ^ (progressStage - 1))
 ```
 
 MVP 前期目标：
@@ -58,7 +62,7 @@ MVP 不让玩家开局长时间等灵气。基础洞府必须支撑连续点击�
 ## 手动闭关
 
 ```text
-manualCultivationGain = floor(24 + caveLevel * 6 + globalLayer * 1.2)
+manualCultivationGain = floor(24 + caveLevel * 6 + progressStage * 1.2)
 manualAuraCost = 20
 ```
 
@@ -83,11 +87,45 @@ autoCultivationGainPerSecond = floor(4 + caveLevel * 2 + realmIndex * 1)
 
 ```text
 adventureHpCost = 10
-resourceRewardScale = 1 + realmIndex * 0.45 + floor((layer - 1) / 3) * 0.12
-combatRewardScale = 1 + realmIndex * 0.55 + floor((layer - 1) / 3) * 0.15
+resourceRewardScale = 1 + realmIndex * 0.45 + floor((stage - 1) / 3) * 0.12
+combatRewardScale = 1 + realmIndex * 0.55 + floor((stage - 1) / 3) * 0.15
 ```
 
 基础事件奖励先乘以 `rewardScale` 后取整。
+
+## 历练战斗模型
+
+战斗事件不再直接按胜率结算，而是进入日志区上方的固定战斗面板。玩家每回合可选择：
+
+```text
+攻击
+服用可战斗使用的丹药或道具
+逃跑
+```
+
+MVP 战斗属性：
+
+| 属性 | 作用 | MVP 来源 |
+| --- | --- | --- |
+| 攻击 | 决定基础伤害 | 境界阶段、本命法器 |
+| 防御 | 抵消受到的伤害 | 境界阶段、大境界 |
+| 闪避 | 概率完全规避一次攻击 | 功法、天赋、后续身法装备 |
+| 暴击 | 概率造成约 1.8 倍伤害 | 本命法器、剑修功法、天赋 |
+| 吸血 | 按伤害比例恢复气血 | 炼体、血修、特殊装备 |
+| 眩晕 | 成功后使目标下一回合不能行动 | 法器、符箓、控制流功法 |
+
+玩家基础战斗属性：
+
+```text
+attack = floor(16 + progressStage * 2.2 + artifactLevel * 4)
+defense = floor(4 + realmIndex * 3 + progressStage * 0.6)
+evasion = clamp(6 + combatBonus * 0.5, 0, 40)
+crit = clamp(8 + artifactLevel * 1.5 + combatBonus, 0, 50)
+lifesteal = 3
+stun = clamp(5 + artifactLevel, 0, 35)
+```
+
+敌人基础属性由事件原 `winRate` 反推难度，胜率越低，敌人气血、攻防、闪避、暴击越高。事件胜利奖励仍沿用 `combat.win`，失败惩罚仍沿用 `combat.lose`。
 
 ## 突破成功率
 
@@ -99,6 +137,7 @@ breakthroughRate = clamp(
   + pillBonus
   + equipmentBonus
   + talentBonus
+  + breakthroughFailBonus
   - innerDemon * 0.5,
   5,
   95
@@ -110,6 +149,7 @@ MVP 建议：
 - 基础成功率从 60% 调整为 58%，给洞府/丹药/法器留空间。
 - 破境丹提供 +10%。
 - 心魔每点 -0.5%。
+- 每次突破失败后获得 `breakthroughFailBonus +5%`，成功突破后清零。
 - 所有系统最终裁剪到 5%-95%。
 
 ## 炼丹成功率
@@ -130,6 +170,7 @@ caveUpgradeCost = [100, 260, 620, 1400, 3100]
 
 - 15 分钟内有机会升二阶。
 - 1 小时内二阶稳定，三阶需要主动历练。
+- 每升 1 阶都会提高灵气上限，并让 `auraPerSecond` 中的洞府等级项增加，即聚灵速率提高。
 
 ## 本命法器升级成本
 
@@ -149,11 +190,22 @@ artifactUpgradeCost = [80, 190, 440, 980, 2100]
 techniqueUpgradeCost = [80, 190, 440, 980, 2100]
 ```
 
+MVP 功法流派：
+
+| 流派 | 功法 | 每阶加成 | 定位 |
+| --- | --- | --- | --- |
+| 聚灵流 | 太初聚灵诀 | 闭关修为 +4%，挂机修为 +5%，灵气恢复 +4% | 主修炼效率 |
+| 剑修流 | 玄霄剑诀 | 战斗胜率 +2%，突破率 +1% | 历练和突破 |
+| 炼体流 | 九转锻体经 | 历练气血消耗 -1，闭关修为 +1.5% | 历练容错 |
+| 丹道流 | 青炉丹经 | 炼丹成功率 +2% | 丹药循环 |
+| 镇魔流 | 清心镇魔录 | 突破率 +1.5%，调息心魔恢复 +1 | 稳定突破 |
+
 目标：
 
 - 功法和法器都走“一阶到六阶”的长期养成节奏。
 - 法器偏战斗、突破、历练，功法偏流派效率和角色构筑。
-- MVP 可先只预留字段，后续实现时再接入不同流派加成。
+- 功法书是背包物品，历练或拜师获得后在背包中参悟，参悟后消耗 1 本并解锁对应功法。
+- MVP 先不引入功法残页，已学功法升阶只消耗灵石；后续可把高阶功法改为宗门/残页/奇遇解锁。
 
 ## 百分比加成规则
 

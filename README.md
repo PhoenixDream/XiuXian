@@ -27,6 +27,8 @@ src/
     balance.js
     events.js
     items.js
+    talents.js
+    techniques.js
 design/
   README.md
   00_product_brief.md
@@ -58,6 +60,8 @@ design/
 - 境界突破。
 - 数据化历练事件。
 - 数据化丹药炼制和使用。
+- 创建角色先天天赋三选一。
+- 功法书背包参悟、功法流派切换和升阶。
 - 洞府升级。
 - 本命法器升级。
 - 日志。
