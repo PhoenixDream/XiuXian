@@ -1,0 +1,163 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>修仙界卷王传说</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <section id="createScreen" class="create-screen">
+      <form id="createForm" class="panel create-card">
+        <p class="eyebrow">入世问名</p>
+        <h2>创建角色</h2>
+        <p class="subtitle">给这位初入仙途的散修起个名字。存档会保存在本机浏览器的 localStorage 中。</p>
+        <label class="field">
+          <span>道号 / 姓名</span>
+          <input id="characterName" type="text" maxlength="12" placeholder="例如：青玄" autocomplete="off" />
+        </label>
+        <button class="primary" type="submit">踏入修仙界</button>
+      </form>
+    </section>
+
+    <main id="gameApp" class="app-shell" hidden>
+      <section class="hero panel">
+        <div>
+          <p class="eyebrow">单机修仙挂机文字 RPG</p>
+          <h2>修仙界卷王传说</h2>
+          <p class="subtitle">闭关、历练、炼丹、祭炼法器，从炼气散修一步步冲击飞升。</p>
+        </div>
+        <div class="hero-actions">
+          <button id="toggleAuto" class="primary">开启挂机修炼</button>
+          <button id="saveNow">立即存档</button>
+          <button id="resetSave" class="danger">重开一世</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="panel stats-card">
+          <div class="section-title">
+            <span>角色</span>
+            <small id="saveStatus">未存档</small>
+          </div>
+          <div id="stats" class="stats-grid"></div>
+          <div class="progress-block">
+            <div class="progress-label">
+              <span>修为</span>
+              <strong id="cultivationText"></strong>
+            </div>
+            <div class="progress-bar"><span id="cultivationBar"></span></div>
+          </div>
+          <div class="progress-block">
+            <div class="progress-label">
+              <span>灵气</span>
+              <strong id="auraText"></strong>
+            </div>
+            <div class="progress-bar aura"><span id="auraBar"></span></div>
+          </div>
+          <div class="progress-block">
+            <div class="progress-label">
+              <span>气血</span>
+              <strong id="hpText"></strong>
+            </div>
+            <div class="progress-bar hp"><span id="hpBar"></span></div>
+          </div>
+        </aside>
+
+        <section class="panel log-card">
+          <div class="section-title">
+            <span>日志 / 事件</span>
+            <small>当前事件与记录</small>
+          </div>
+          <div id="log" class="log-list"></div>
+        </section>
+
+        <section class="panel tab-card">
+          <nav class="tab-nav" aria-label="功能页签">
+            <button class="tab-button active" data-tab="actions">行动</button>
+            <button class="tab-button" data-tab="inventory">背包</button>
+            <button class="tab-button" data-tab="skills">功法</button>
+            <button class="tab-button" data-tab="alchemy">炼丹</button>
+            <button class="tab-button" data-tab="forge">炼器</button>
+            <button class="tab-button" data-tab="sect">宗门</button>
+            <button class="tab-button" data-tab="codex">图鉴</button>
+            <button class="tab-button" data-tab="settings">设置</button>
+          </nav>
+
+          <div class="tab-content">
+            <section class="tab-panel active" data-tab-panel="actions">
+              <div class="section-title">
+                <span>主行动</span>
+                <small>手动收益高于挂机</small>
+              </div>
+              <div class="action-grid">
+                <button id="cultivate">闭关修炼</button>
+                <button id="breakthrough">尝试突破</button>
+                <button id="adventure">外出历练</button>
+                <button id="rest">休息调息</button>
+                <button id="upgradeCave">升级洞府</button>
+                <button id="upgradeArtifact">祭炼本命法器</button>
+              </div>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="inventory">
+              <div class="section-title">
+                <span>背包</span>
+                <small>无格子限制</small>
+              </div>
+              <div id="inventory" class="inventory-list"></div>
+              <div class="tips">
+                <p>突破条件：修为满，且气血不低于 50%。</p>
+                <p>离线收益：最多计算 8 小时，灵气收益按 50% 结算。</p>
+              </div>
+            </section>
+
+            <section class="tab-panel placeholder-panel" data-tab-panel="skills">
+              <h3>功法</h3>
+              <p>后续展示功法、灵根、修炼流派。</p>
+            </section>
+
+            <section class="tab-panel" data-tab-panel="alchemy">
+              <div class="section-title">
+                <span>炼丹房</span>
+                <small id="alchemyRate"></small>
+              </div>
+              <div class="pill-grid">
+                <button data-pill="healing">炼回元丹<br /><small>药材 3</small></button>
+                <button data-pill="qi">炼聚气丹<br /><small>药材 5 + 灵石 20</small></button>
+                <button data-pill="breakthrough">炼小破境丹<br /><small>药材 10 + 灵石 80</small></button>
+                <button data-pill="calming">炼静心丹<br /><small>药材 8 + 灵石 60</small></button>
+              </div>
+            </section>
+
+            <section class="tab-panel placeholder-panel" data-tab-panel="forge">
+              <h3>炼器</h3>
+              <p>后续展示本命法器、自创武器、锻造材料和词条。</p>
+            </section>
+
+            <section class="tab-panel placeholder-panel" data-tab-panel="sect">
+              <h3>宗门</h3>
+              <p>后续展示宗门身份、贡献、NPC 关系和任务。</p>
+            </section>
+
+            <section class="tab-panel placeholder-panel" data-tab-panel="codex">
+              <h3>图鉴</h3>
+              <p>后续展示装备、丹药、灵宠、事件图鉴。</p>
+            </section>
+
+            <section class="tab-panel placeholder-panel" data-tab-panel="settings">
+              <h3>设置</h3>
+              <p>存档、重开、导入导出等设置后续放在这里。</p>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script defer src="./src/data/balance.js"></script>
+    <script defer src="./src/data/items.js"></script>
+    <script defer src="./src/data/events.js"></script>
+    <script defer src="./src/main.js"></script>
+  </body>
+</html>
+
