@@ -68,4 +68,49 @@ window.XIUXIAN_DATA.talents = {
       breakthroughBonus: 3,
     },
   },
+  forgePulse: {
+    name: "火脉入骨",
+    quality: "蓝",
+    description: "天生感应地火与矿性，炼器与法器祭炼更顺。",
+    effects: {
+      forgeMaterialBonus: 1,
+      artifactDiscount: 0.04,
+    },
+  },
+  beastWhisper: {
+    name: "通兽灵息",
+    quality: "绿",
+    description: "妖兽敌意较弱，更容易从妖兽身上取得完整材料。",
+    effects: {
+      beastMaterialBonus: 1,
+      combatWinBonus: 1,
+    },
+  },
+  talismanMind: {
+    name: "符心早慧",
+    quality: "蓝",
+    description: "对符阵纹路有天然直觉，战斗更容易先手控场。",
+    effects: {
+      combatStunBonus: 2,
+      combatEvasionBonus: 1,
+    },
+  },
+  fortunate: {
+    name: "福缘深厚",
+    quality: "紫",
+    description: "逢凶化吉，历练中更容易遇到稀有收获。",
+    effects: {
+      rareFindBonus: 3,
+    },
+  },
+  bloodTemper: {
+    name: "血煞耐受",
+    quality: "紫",
+    description: "能承受霸道丹药和魔道气息，战斗续航更强。",
+    effects: {
+      combatLifestealBonus: 2,
+      combatCritBonus: 1,
+      innerDemonRecovery: -0.5,
+    },
+  },
 };
